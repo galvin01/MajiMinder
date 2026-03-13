@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="sw" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MajiMinder – Ushauri Wako wa Kilimo</title>
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+darkMode: "class",
+theme:{
+extend:{
+colors:{
+maji:{
+50:'#f0fdf4',
+100:'#dcfce7',
+200:'#bbf7d0',
+300:'#86efac',
+400:'#4ade80',
+500:'#22c55e',
+600:'#16a34a',
+700:'#15803d',
+800:'#166534',
+900:'#14532d'
+}
+},
+fontFamily:{
+sans:['Inter','sans-serif'],
+display:['Nunito','sans-serif']
+},
+boxShadow:{
+card:'0 6px 24px rgba(0,0,0,0.07)'
+}
+}
+}
+}
+</script>
+<style>
+body{
+background:linear-gradient(to bottom,#fdfaf5,#f0fdf4);
+}
+.fade-in{
+animation:fadeIn .8s ease-out;
+}
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(12px);}
+to{opacity:1;transform:translateY(0);}
+}
+.sidebar-open{
+transform:translateX(0)!important;
+}
+#sidebar{
+transition:transform .3s ease;
+}
+#sidebar-overlay{
+transition:opacity .3s ease;
+}
+.content-section{
+display:none;
+}
+.content-section.active{
+display:block;
+}
+</style>
+</head>
+<body class="font-sans text-slate-800">
+<!-- TOP BAR -->
+<header class="fixed top-0 left-0 right-0 bg-white border-b z-50">
+<div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+<div class="flex items-center gap-4">
+<button id="menu-toggle" class="lg:hidden">
+<i class="fa fa-bars text-xl"></i>
+</button>
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 bg-maji-600 rounded-lg flex items-center justify-center text-white">
+<i class="fa fa-leaf"></i>
+</div>
+<div>
+<h1 class="font-display font-bold text-lg text-maji-800">
+MajiMinder
+</h1>
+<p class="text-xs text-maji-600">
+Ushauri wa Eneo Lako
+</p>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="hidden sm:flex items-center gap-2 text-sm">
+<i class="fa fa-language"></i>
+EN/SW
+</button>
+<button class="relative">
+<i class="fa fa-bell text-lg"></i>
+<span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs flex items-center justify-center rounded-full">2</span>
+</button>
+<img src="https://ui-avatars.com/api/?name=John+Kamau&background=16a34a&color=fff" class="w-9 h-9 rounded-full">
+</div>
+</div>
+</header>
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-72 bg-white shadow-lg transform -translate-x-full lg:translate-x-0 z-40">
+<div class="p-6 border-b">
+<h2 class="font-bold text-lg text-maji-700">
+Menu
+</h2>
+</div>
+<nav class="p-6 space-y-3">
+<a href="#" onclick="showSection('home')" class="block px-4 py-3 rounded-lg bg-maji-50 text-maji-700 font-medium">
+<i class="fa fa-home mr-3"></i>
+Nyumbani
+</a>
+<a href="#" onclick="showSection('weather')" class="block px-4 py-3 rounded-lg hover:bg-maji-50">
+<i class="fa fa-cloud-sun-rain mr-3"></i>
+Hali ya Hewa
+</a>
+<a href="#" onclick="showSection('crops')" class="block px-4 py-3 rounded-lg hover:bg-maji-50">
+<i class="fa fa-seedling mr-3"></i>
+Mazao
+</a>
+<a href="#" onclick="showSection('market')" class="block px-4 py-3 rounded-lg hover:bg-maji-50">
+<i class="fa fa-tag mr-3"></i>
+Bei za Soko
+</a>
+<a href="#" onclick="showSection('alerts')" class="block px-4 py-3 rounded-lg hover:bg-maji-50">
+<i class="fa fa-bell mr-3"></i>
+Arifa
+</a>
+<a href="#" onclick="showSection('help')" class="block px-4 py-3 rounded-lg hover:bg-maji-50 mt-8">
+<i class="fa fa-question-circle mr-3"></i>
+Msaada
+</a>
+<a href="agri_login.html" class="block px-4 py-3 rounded-lg hover:bg-maji-50 mt-8">
+<i class="fa fa-question-circle mr-3"></i>
+Kutoka
+</a>
+</nav>
+</aside>
+
+<div id="sidebar-overlay" class="fixed inset-0 bg-black/40 hidden lg:hidden z-30"></div>
+
+<!-- MAIN -->
+<main class="lg:ml-72 pt-24 px-6 pb-20">
+
+  <!-- Home Section -->
+  <section id="home" class="content-section fade-in mb-12 active">
+    <h1 class="text-4xl font-bold text-maji-800 mb-4">
+      Karibu tena John
+    </h1>
+    <p class="text-lg text-slate-600 max-w-3xl">
+      Leo udongo wako una unyevu wa kutosha (76%) na mvua inaweza kuja jioni (35%).  
+      <strong class="text-maji-700">Panda mahindi wiki hii</strong> — usimwagilie zaidi ili kuokoa maji na mbolea.
+    </p>
+  </section>
+
+  <!-- Weather Section -->
+  <section id="weather" class="content-section fade-in mb-12">
+    <h1 class="text-4xl font-bold text-maji-800 mb-6">Hali ya Hewa Leo</h1>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-2xl shadow-card">
+        <h3 class="font-bold text-lg mb-2">Joto</h3>
+        <p class="text-4xl font-bold text-blue-700">28°C</p>
+        <p class="text-sm text-slate-500 mt-1">Joto la mchana leo</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-card">
+        <h3 class="font-bold text-lg mb-2">Unyevu wa Udongo</h3>
+        <p class="text-4xl font-bold text-green-700">76%</p>
+        <p class="text-sm text-slate-500 mt-1">Optimal kwa kupanda</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-card">
+        <h3 class="font-bold text-lg mb-2">Mvua Inatarajiwa</h3>
+        <p class="text-4xl font-bold text-indigo-700">35%</p>
+        <p class="text-sm text-slate-500 mt-1">Jioni hii – tayarisha mazao</p>
+      </div>
+    </div>
+    <p class="text-lg text-slate-600 mt-8 max-w-3xl">
+      Tahadhari: Mvua inaweza kuja na nguvu. Vuna mapema ili kuepuka kuoza baada ya mavuno.
+    </p>
+  </section>
+
+  <!-- Crops Advice Section -->
+  <section id="crops" class="content-section fade-in mb-12">
+    <h1 class="text-4xl font-bold text-maji-800 mb-6">Ushauri wa Mazao Yako</h1>
+    <div class="bg-white p-8 rounded-2xl shadow-card">
+      <h3 class="text-2xl font-bold text-maji-700 mb-4">Mahindi – Wiki Hii</h3>
+      <p class="text-lg text-slate-700 mb-4">
+        Udongo wako una unyevu wa kutosha (76%). Panda sasa au subiri siku 3-4 kama mvua haitoshi.
+      </p>
+      <ul class="list-disc pl-6 text-slate-700 space-y-2 text-lg">
+        <li>Usimwagilie zaidi – itapunguza gharama ya maji na mbolea</li>
+        <li>Tayarisha mifuko ikiwa mvua itakuja na nguvu jioni</li>
+        <li>Angalia dalili za wadudu mapema</li>
+      </ul>
+      <button class="mt-6 px-8 py-4 bg-maji-600 text-white rounded-xl font-bold hover:bg-maji-700">
+        Piga *123# kwa ushauri zaidi wa zao lako
+      </button>
+    </div>
+  </section>
+
+  <!-- Market Prices Section -->
+  <section id="market" class="content-section fade-in mb-12">
+    <h1 class="text-4xl font-bold text-maji-800 mb-6">Bei za Soko Leo</h1>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl shadow-card">
+        <h3 class="font-bold text-lg mb-2">Mahindi</h3>
+        <p class="text-3xl font-bold text-green-700">KSh 65/kg</p>
+        <p class="text-sm text-slate-500 mt-1">Nairobi – +8% wiki hii</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-card">
+        <h3 class="font-bold text-lg mb-2">Maharage</h3>
+        <p class="text-3xl font-bold text-green-700">KSh 120/kg</p>
+        <p class="text-sm text-slate-500 mt-1">Mombasa – imara</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-card">
+        <h3 class="font-bold text-lg mb-2">Mbolea (DAP)</h3>
+        <p class="text-3xl font-bold text-amber-700">KSh 3,800/gunia</p>
+        <p class="text-sm text-slate-500 mt-1">Imepanda – tumia kwa makini</p>
+      </div>
+    </div>
+    <p class="text-lg text-slate-600 mt-8">
+      Bei zinaweza kubadilika haraka. Piga *123# au angalia app kwa taarifa za hivi karibuni.
+    </p>
+  </section>
+
+  <!-- Alerts Section -->
+  <section id="alerts" class="content-section fade-in mb-12">
+    <h1 class="text-4xl font-bold text-maji-800 mb-6">Arifa Zako</h1>
+    <div class="space-y-6">
+      <div class="bg-white p-6 rounded-2xl shadow-card border-l-4 border-amber-500">
+        <p class="font-bold text-amber-700 text-xl mb-2">Tahadhari ya Mvua</p>
+        <p class="text-slate-700">Mvua nzito inaweza kuja jioni. Vuna mapema ili kuepuka hasara.</p>
+        <p class="text-sm text-slate-500 mt-2">Saa 2 zilizopita</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-card border-l-4 border-green-500">
+        <p class="font-bold text-green-700 text-xl mb-2">Kidokezo cha Bei</p>
+        <p class="text-slate-700">Bei ya mahindi imepanda hadi KSh 65/kg Nairobi. Fikiria kuuza sasa.</p>
+        <p class="text-sm text-slate-500 mt-2">Wiki iliyopita</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Help Section -->
+  <section id="help" class="content-section fade-in mb-12">
+    <h1 class="text-4xl font-bold text-maji-800 mb-6">Msaada na Maelezo</h1>
+    <div class="bg-white p-8 rounded-2xl shadow-card">
+      <h3 class="text-2xl font-bold text-maji-700 mb-4">Jinsi ya Kutumia MajiMinder</h3>
+      <ul class="list-disc pl-6 space-y-4 text-lg text-slate-700">
+        <li>Piga <strong>*123#</strong> kwenye simu yako ya kawaida kupata ushauri bila data</li>
+        <li>Tuma SMS <strong>"USHAURI"</strong> kwa 12345 kupata maelezo ya haraka</li>
+        <li>Ripoti mvua kwa kubonyeza kitufe cha chini kulia</li>
+        <li>Pakua app yetu kwa Android ili kuona ramani na historia ya shamba lako</li>
+        <li>Bei za soko na tahadhari za hewa zinakuja moja kwa moja kwa SMS</li>
+      </ul>
+      <div class="mt-10 flex flex-col sm:flex-row gap-6 justify-center">
+        <a href="tel:*123#" class="inline-flex items-center justify-center px-10 py-5 bg-maji-600 text-white rounded-xl font-bold hover:bg-maji-700">
+          <i class="fa fa-phone mr-3"></i>Piga *123# Sasa
+        </a>
+        <a href="#" class="inline-flex items-center justify-center px-10 py-5 bg-white border-2 border-maji-600 text-maji-700 rounded-xl font-bold hover:bg-maji-50">
+          <i class="fa-brands fa-google-play mr-3"></i>Pakua App
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Default Home CTA (shown when no section selected) -->
+  <section class="text-center bg-maji-50 rounded-3xl p-12 shadow-card fade-in">
+    <h2 class="text-3xl font-bold text-maji-800 mb-6">
+      Pata Ushauri Bora Kila Siku
+    </h2>
+    <p class="text-lg text-slate-600 mb-8 max-w-2xl mx-auto">
+      Piga *123# kwenye simu yako ya kawaida au tuma SMS "USHAURI" kwa 12345 ili upate ushauri bila data.
+    </p>
+    <div class="flex flex-col sm:flex-row justify-center gap-6">
+      <a href="tel:*123#" class="inline-flex items-center px-10 py-5 bg-maji-600 text-white rounded-xl font-bold hover:bg-maji-700 transition">
+        <i class="fa fa-phone mr-3"></i>Piga *123#
+      </a>
+      <a href="#" class="inline-flex items-center px-10 py-5 bg-white border-2 border-maji-600 text-maji-700 rounded-xl font-bold hover:bg-maji-50 transition">
+        <i class="fa-brands fa-google-play mr-3"></i>Pakua App
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- Floating Report Rain Button -->
+<button class="fixed bottom-8 right-8 w-16 h-16 bg-maji-600 text-white rounded-full shadow-xl flex items-center justify-center hover:bg-maji-700 transition z-50">
+<i class="fa fa-cloud-rain text-xl"></i>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  const menuToggle = document.getElementById("menu-toggle")
+  const sidebar = document.getElementById("sidebar")
+  const overlay = document.getElementById("sidebar-overlay")
+
+  function openSidebar(){
+    sidebar.classList.add("sidebar-open")
+    overlay.classList.remove("hidden")
+    document.body.style.overflow = "hidden"
+  }
+
+  function closeSidebar(){
+    sidebar.classList.remove("sidebar-open")
+    overlay.classList.add("hidden")
+    document.body.style.overflow = "auto"
+  }
+
+  menuToggle?.addEventListener("click", openSidebar)
+  overlay?.addEventListener("click", closeSidebar)
+
+  window.addEventListener("resize", () => {
+    if(window.innerWidth >= 1024){
+      closeSidebar()
+    }
+  })
+
+  // Section switching
+  window.showSection = function(sectionId) {
+    document.querySelectorAll('.content-section').forEach(sec => {
+      sec.classList.remove('active')
+    })
+    const target = document.getElementById(sectionId)
+    if (target) {
+      target.classList.add('active')
+      // Scroll to top on section change
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+    // Close sidebar on mobile after click
+    if (window.innerWidth < 1024) {
+      closeSidebar()
+    }
+  }
+})
+</script>
+</body>
+</html>

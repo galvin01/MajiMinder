@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="sw" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>MajiMinder – Ushauri wa Hali ya Hewa na Udongo kwa Wakulima Wadogo</title>
+<meta name="description" content="Pata utabiri wa hali ya hewa na unyevu wa udongo wa eneo lako moja kwa moja kwa SMS/USSD. Punguza hasara ya mazao hadi 30–50%. Hakuna smartphone, hakuna intaneti — bei nafuu tu.">
+<meta name="keywords" content="MajiMinder, ushauri wa hali ya hewa, udongo, wakulima wadogo, Kenya, mahindi, SMS weather, USSD kilimo">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+darkMode: 'media',
+theme: {
+extend: {
+fontFamily: {
+sans: ['Inter', 'system-ui', 'sans-serif'],
+},
+colors: {
+soil: {
+light: '#9C6644',
+DEFAULT: '#7F5539',
+dark: '#5D4037',
+},
+maize: {
+light: '#52B788',
+DEFAULT: '#2D6A4F',
+dark: '#1B4332',
+},
+sunset: {
+light: '#F48C06',
+DEFAULT: '#E85D04',
+dark: '#DC2F02',
+},
+earth: {
+50: '#FEFAE0',
+100: '#FAEDCD',
+200: '#F5E0B7',
+300: '#E6C99A',
+900: '#3D1F00',
+}
+}
+}
+}
+}
+</script>
+<style>
+/* Custom Styles for Accessibility and Polish */
+body {
+font-family: 'Inter', system-ui, sans-serif;
+background-color: #FEFAE0;
+color: #3D1F00;
+line-height: 1.6;
+-webkit-font-smoothing: antialiased;
+}
+.dark body {
+background-color: #1A120B;
+color: #FEFAE0;
+}
+/* Smooth Scroll Behavior */
+html {
+scroll-behavior: smooth;
+}
+/* Focus Visible for Accessibility */
+*:focus-visible {
+outline: 3px solid #E85D04;
+outline-offset: 2px;
+}
+/* Custom Animations */
+@keyframes fadeInUp {
+from {
+opacity: 0;
+transform: translateY(30px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+@keyframes float {
+0%, 100% { transform: translateY(0px); }
+50% { transform: translateY(-10px); }
+}
+@keyframes pulse-slow {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.8; }
+}
+.animate-fade-in-up {
+animation: fadeInUp 0.8s ease-out forwards;
+}
+.animate-float {
+animation: float 4s ease-in-out infinite;
+}
+.animate-pulse-slow {
+animation: pulse-slow 3s ease-in-out infinite;
+}
+/* Glassmorphism for cards */
+.glass-card {
+background: rgba(255, 255, 255, 0.9);
+backdrop-filter: blur(10px);
+border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.dark .glass-card {
+background: rgba(45, 45, 45, 0.9);
+border: 1px solid rgba(255, 255, 255, 0.1);
+}
+/* Gradient Text */
+.text-gradient-sunset {
+background: linear-gradient(135deg, #E85D04 0%, #F48C06 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+width: 12px;
+}
+::-webkit-scrollbar-track {
+background: #FAEDCD;
+}
+::-webkit-scrollbar-thumb {
+background: #E85D04;
+border-radius: 6px;
+}
+/* Phone Mockup Styling */
+.phone-mockup {
+background: #2D2D2D;
+border-radius: 32px;
+padding: 16px;
+box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+border: 4px solid #4A4A4A;
+}
+.sms-bubble {
+background: #DCF8C6;
+color: #1A1A1A;
+border-radius: 16px 16px 4px 16px;
+padding: 12px 16px;
+margin: 8px 0;
+font-size: 14px;
+max-width: 80%;
+margin-left: auto;
+box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.sms-bubble-received {
+background: #FFFFFF;
+color: #1A1A1A;
+border-radius: 16px 16px 16px 4px;
+margin-left: 0;
+margin-right: auto;
+}
+/* Timeline Connector */
+.timeline-connector::before {
+content: '';
+position: absolute;
+left: 24px;
+top: 60px;
+bottom: -40px;
+width: 2px;
+background: linear-gradient(to bottom, #E85D04, #2D6A4F);
+}
+@media (min-width: 768px) {
+.timeline-connector::before {
+left: 50%;
+transform: translateX(-50%);
+}
+}
+/* Utility for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after {
+animation-duration: 0.01ms !important;
+animation-iteration-count: 1 !important;
+transition-duration: 0.01ms !important;
+}
+}
+/* Touch target sizing for mobile */
+.touch-target {
+min-height: 48px;
+min-width: 48px;
+}
+</style>
+</head>
+<body class="antialiased selection:bg-sunset selection:text-white">
+<!-- Skip to main content for screen readers -->
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-sunset focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">
+Ruka kwenda maudhui kuu (Skip to main content)
+</a>
+
+<!-- Navigation -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-earth-50/95 backdrop-blur-md border-b border-earth-200 shadow-sm" role="navigation" aria-label="Main navigation">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex items-center justify-between h-16 md:h-20">
+<!-- Logo -->
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-gradient-to-br from-sunset to-maize flex items-center justify-center" aria-hidden="true">
+<i data-lucide="droplet" class="w-6 h-6 text-white"></i>
+</div>
+<div>
+<span class="font-bold text-xl tracking-tight text-soil-dark">MajiMinder</span>
+<span class="sr-only">– Ushauri wa Hali ya Hewa na Udongo</span>
+</div>
+</div>
+
+<!-- Desktop Menu -->
+<div class="hidden md:flex items-center gap-6">
+<a href="#shida" class="text-soil-dark hover:text-sunset font-medium transition-colors touch-target flex items-center">Shida</a>
+<a href="#jinsi" class="text-soil-dark hover:text-sunset font-medium transition-colors touch-target flex items-center">Jinsi Inavyofanya Kazi</a>
+<a href="#manufaa" class="text-soil-dark hover:text-sunset font-medium transition-colors touch-target flex items-center">Manufaa</a>
+<a href="#bei" class="text-soil-dark hover:text-sunset font-medium transition-colors touch-target flex items-center">Bei</a>
+</div>
+
+<!-- CTA & Mobile Menu Button -->
+<div class="flex items-center gap-3">
+<a href="#anza" class="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sunset text-white font-semibold hover:bg-sunset-dark transition-colors shadow-lg shadow-sunset/30 touch-target">
+Jiandikishe
+<i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+</a>
+<button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-earth-200 transition-colors touch-target" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-menu">
+<i data-lucide="menu" class="w-6 h-6 text-soil-dark" aria-hidden="true"></i>
+</button>
+</div>
+</div>
+</div>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu" class="hidden md:hidden bg-earth-50 border-t border-earth-200" role="menu">
+<div class="px-4 pt-2 pb-4 space-y-1">
+<a href="#shida" class="block px-3 py-3 rounded-md text-soil-dark hover:bg-earth-200 font-medium touch-target">Shida Tunayoshinda</a>
+<a href="#jinsi" class="block px-3 py-3 rounded-md text-soil-dark hover:bg-earth-200 font-medium touch-target">Jinsi Inavyofanya Kazi</a>
+<a href="#manufaa" class="block px-3 py-3 rounded-md text-soil-dark hover:bg-earth-200 font-medium touch-target">Manufaa</a>
+<a href="#bei" class="block px-3 py-3 rounded-md text-soil-dark hover:bg-earth-200 font-medium touch-target">Bei</a>
+<a href="#anza" class="block px-3 py-3 mt-2 rounded-full bg-sunset text-white text-center font-semibold touch-target">Jiandikishe Sasa</a>
+</div>
+</div>
+</nav>
+
+<main id="main-content">
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center justify-center pt-16 md:pt-20 overflow-hidden" aria-labelledby="hero-heading">
+<!-- Background Image with Overlay -->
+<div class="absolute inset-0 z-0">
+<img src="https://images.unsplash.com/photo-1500384066616-8a8d547abfc9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80"
+     alt="Mkulima katika shamba la mahindi akichunguza udongo na hali ya hewa"
+     class="w-full h-full object-cover"
+     loading="eager">
+<div class="absolute inset-0 bg-gradient-to-t from-earth-900/90 via-earth-900/40 to-earth-900/20"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-earth-900/60 to-transparent"></div>
+</div>
+
+<!-- Content -->
+<div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center md:text-left pt-8 pb-20">
+<div class="md:w-2/3">
+<!-- Badge -->
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-sm font-semibold mb-6 animate-fade-in-up border border-white/30">
+<i data-lucide="droplet" class="w-4 h-4 text-sunset-light" aria-hidden="true"></i>
+Imesaidia wakulima 5,000+ kupunguza hasara ya mazao
+</div>
+
+<!-- Headline -->
+<h1 id="hero-heading" class="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white mb-4 leading-tight animate-fade-in-up" style="animation-delay: 0.1s;">
+MajiMinder
+<span class="block text-2xl md:text-4xl lg:text-5xl font-bold mt-2 text-sunset-light">
+Ushauri wa Hewa na Udongo wa Eneo Lako
+</span>
+</h1>
+
+<!-- Subheadline -->
+<p class="text-lg md:text-2xl text-earth-100 mb-8 max-w-2xl leading-relaxed animate-fade-in-up" style="animation-delay: 0.2s;">
+Pata utabiri wa mvua, joto na unyevu wa udongo   moja kwa moja kwa SMS/USSD  . Punguza hasara ya mazao hadi   30–50%   kutokana na mabadiliko ya tabianchi. Hakuna smartphone, hakuna intaneti — bei nafuu tu.
+</p>
+
+<!-- CTAs -->
+<div class="flex flex-col sm:flex-row gap-4 mb-8 animate-fade-in-up" style="animation-delay: 0.3s;">
+<a href="agri_login.html" class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-sunset hover:bg-sunset-dark text-white font-bold text-lg transition-all shadow-xl shadow-sunset/40 touch-target min-h-[56px]">
+Jiandikishe Bure Sasa
+<i data-lucide="smartphone" class="w-5 h-5" aria-hidden="true"></i>
+</a>
+<a href="agri_login.html" class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white/20 backdrop-blur-md hover:bg-white/30 text-white font-semibold text-lg border-2 border-white/50 transition-all touch-target min-h-[56px]">
+Jifunze Zaidi
+<i data-lucide="chevron-down" class="w-5 h-5" aria-hidden="true"></i>
+</a>
+</div>
+
+<!-- Trust Signals -->
+<div class="flex flex-wrap items-center gap-6 text-white/80 text-sm animate-fade-in-up" style="animation-delay: 0.4s;">
+<div class="flex items-center gap-2">
+<i data-lucide="shield-check" class="w-5 h-5 text-sunset-light" aria-hidden="true"></i>
+<span>Inashirikiana na KALRO na Kenya Meteorological Department</span>
+</div>
+<div class="flex items-center gap-2">
+<i data-lucide="award" class="w-5 h-5 text-sunset-light" aria-hidden="true"></i>
+<span>Machakos, Kitui, Makueni, Kakamega</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Scroll Indicator -->
+<div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce text-white/70 hidden md:block" aria-hidden="true">
+<i data-lucide="chevron-down" class="w-8 h-8"></i>
+</div>
+</section>
+
+<!-- Problem Section -->
+<section id="shida" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-earth-100" aria-labelledby="problem-heading">
+<div class="max-w-6xl mx-auto">
+<div class="text-center mb-12 md:mb-16">
+<span class="inline-block px-4 py-1 rounded-full bg-sunset/10 text-sunset-dark font-semibold text-sm mb-4">Changamoto</span>
+<h2 id="problem-heading" class="text-3xl md:text-5xl font-bold text-soil-dark mb-6">
+Tabianchi Inabadilika – <span class="text-gradient-sunset">Mazao Yanaharibika</span>
+</h2>
+<p class="text-lg md:text-xl text-soil-light max-w-3xl mx-auto">
+Wakulima wadogo Kenya (takriban milioni 7.5) wanalima karibu robo tatu ya chakula cha taifa, lakini mabadiliko ya hali ya hewa yanawafanya wakose mavuno makubwa.
+</p>
+</div>
+
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+<!-- Problem 1 -->
+<div class="glass-card rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+<div class="w-16 h-16 mx-auto mb-4 rounded-full bg-orange-100 flex items-center justify-center" aria-hidden="true">
+<i data-lucide="cloud-rain" class="w-8 h-8 text-sunset"></i>
+</div>
+<h3 class="font-bold text-xl text-soil-dark mb-2">Mvua Isiyo Tabirika</h3>
+<p class="text-soil-light text-sm">Mvua inachelewa, inakuja ghafla kwa nguvu, au haiji kabisa. Mahindi (mazao kuu) yanaharibika hadi <strong class="text-sunset">30–50%</strong> katika misimu mibaya.</p>
+</div>
+
+<!-- Problem 2 -->
+<div class="glass-card rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+<div class="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-100 flex items-center justify-center" aria-hidden="true">
+<i data-lucide="package-x" class="w-8 h-8 text-sunset-dark"></i>
+</div>
+<h3 class="font-bold text-xl text-soil-dark mb-2">Hasara Baada ya Mavuno</h3>
+<p class="text-soil-light text-sm">Hadi <strong class="text-sunset-dark">30–40%</strong> ya mazao yanaharibika kutokana na uvunaji usio sahihi au uhifadhi duni wakati wa mvua/ukame.</p>
+</div>
+
+<!-- Problem 3 -->
+<div class="glass-card rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+<div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center" aria-hidden="true">
+<i data-lucide="smartphone-off" class="w-8 h-8 text-red-600"></i>
+</div>
+<h3 class="font-bold text-xl text-soil-dark mb-2">Ubaguzi wa Kidijitali</h3>
+<p class="text-soil-light text-sm">Zaidi ya <strong class="text-red-600">85%</strong> ya wakulima wadogo hawana smartphone au intaneti — zana nyingi za kilimo kidijitali haziwafikii.</p>
+</div>
+
+<!-- Problem 4 -->
+<div class="glass-card rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+<div class="w-16 h-16 mx-auto mb-4 rounded-full bg-yellow-100 flex items-center justify-center" aria-hidden="true">
+<i data-lucide="trending-down" class="w-8 h-8 text-yellow-700"></i>
+</div>
+<h3 class="font-bold text-xl text-soil-dark mb-2">Uhaba wa Chakula na Mapato</h3>
+<p class="text-soil-light text-sm">Wakulima wadogo hutoa   75%   ya chakula cha Kenya, lakini wengi wanakabiliwa na njaa na mapato duni wakati wa ukame au mafuriko.</p>
+</div>
+</div>
+
+<!-- Visual Comparison -->
+<div class="mt-12 grid md:grid-cols-2 gap-6 rounded-3xl overflow-hidden shadow-2xl">
+<div class="relative h-64 md:h-80">
+<img src="https://images.unsplash.com/photo-1500384066616-8a8d547abfc9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Shamba lililoharibiwa na ukame" class="w-full h-full object-cover" loading="lazy">
+<div class="absolute inset-0 bg-black/40 flex items-end p-6">
+<p class="text-white font-bold text-lg">Kabla: Hasara Kubwa</p>
+</div>
+</div>
+<div class="relative h-64 md:h-80">
+<img src="https://images.unsplash.com/photo-1592982537447-6f2a6a6a4f08?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Shamba lenye mazao mazuri baada ya ushauri" class="w-full h-full object-cover" loading="lazy">
+<div class="absolute inset-0 bg-black/40 flex items-end p-6">
+<p class="text-white font-bold text-lg">Baada: Mavuno Bora</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- How It Works -->
+<section id="jinsi" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-white relative" aria-labelledby="how-heading">
+<div class="max-w-5xl mx-auto">
+<div class="text-center mb-12 md:mb-16">
+<h2 id="how-heading" class="text-3xl md:text-5xl font-bold text-soil-dark mb-4">
+Jinsi <span class="text-maize">MajiMinder</span> Inavyofanya Kazi
+</h2>
+<p class="text-lg text-soil-light">Rahisi kama SMS au simu moja. Hakuna haja ya smartphone au intaneti.</p>
+</div>
+
+<div class="relative space-y-8 md:space-y-0 md:grid md:grid-cols-4 md:gap-6">
+<!-- Connector line for mobile -->
+<div class="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-sunset to-maize md:hidden" aria-hidden="true"></div>
+
+<!-- Step 1 -->
+<div class="relative flex md:block items-start gap-4 md:text-center">
+<div class="relative z-10 flex-shrink-0 w-16 h-16 rounded-full bg-sunset text-white flex items-center justify-center font-bold text-2xl shadow-lg" aria-hidden="true">1</div>
+<div class="md:mt-6">
+<h3 class="font-bold text-xl text-soil-dark mb-2">Jiandikishe</h3>
+<p class="text-soil-light text-sm mb-3">Piga <strong>*123#</strong> kwenye simu yako ya kawaida (bila malipo ya data).</p>
+<div class="phone-mockup w-48 mx-auto transform md:scale-90">
+<div class="sms-bubble font-mono text-xs">*123# → Chagua 1 (Jiandikishe)</div>
+</div>
+</div>
+</div>
+
+<!-- Step 2 -->
+<div class="relative flex md:block items-start gap-4 md:text-center">
+<div class="relative z-10 flex-shrink-0 w-16 h-16 rounded-full bg-sunset-dark text-white flex items-center justify-center font-bold text-2xl shadow-lg" aria-hidden="true">2</div>
+<div class="md:mt-6">
+<h3 class="font-bold text-xl text-soil-dark mb-2">Weka Eneo Lako</h3>
+<p class="text-soil-light text-sm mb-3">Chagua kaunti na ward/kijiji kupitia menu rahisi ya USSD.</p>
+<div class="phone-mockup w-48 mx-auto transform md:scale-90">
+<div class="sms-bubble font-mono text-xs">1. Machakos<br>2. Kitui<br>3. Kakamega</div>
+<div class="sms-bubble sms-bubble-received font-mono text-xs mt-2">Chagua 1</div>
+</div>
+</div>
+</div>
+
+<!-- Step 3 -->
+<div class="relative flex md:block items-start gap-4 md:text-center">
+<div class="relative z-10 flex-shrink-0 w-16 h-16 rounded-full bg-maize text-white flex items-center justify-center font-bold text-2xl shadow-lg" aria-hidden="true">3</div>
+<div class="md:mt-6">
+<h3 class="font-bold text-xl text-soil-dark mb-2">Pata Ushauri</h3>
+<p class="text-soil-light text-sm mb-3">Ujumbe wa kila wiki au siku: wakati wa kupanda, mbolea, tahadhari za hewa/udongo.</p>
+<div class="phone-mockup w-48 mx-auto transform md:scale-90">
+<div class="sms-bubble sms-bubble-received font-mono text-xs leading-tight">
+<strong>MajiMinder:</strong><br>
+Mvua 35% jioni. Udongo 76%. Panda mahindi kesho. Usimwagilie zaidi.
+</div>
+</div>
+</div>
+</div>
+
+<!-- Step 4 -->
+<div class="relative flex md:block items-start gap-4 md:text-center">
+<div class="relative z-10 flex-shrink-0 w-16 h-16 rounded-full bg-maize-dark text-white flex items-center justify-center font-bold text-2xl shadow-lg" aria-hidden="true">4</div>
+<div class="md:mt-6">
+<h3 class="font-bold text-xl text-soil-dark mb-2">Ongeza Mavuno</h3>
+<p class="text-soil-light text-sm mb-3">Tumia ushauri wa eneo lako kupanda kwa wakati, kuokoa mbolea na kulinda mazao.</p>
+<div class="w-48 mx-auto mt-4">
+<img src="https://images.unsplash.com/photo-1592982537447-6f2a6a6a4f08?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Mkulima mwenye furaha akionyesha mazao mazuri" class="rounded-2xl shadow-lg w-full" loading="lazy">
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Benefits Grid -->
+<section id="manufaa" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-earth-50" aria-labelledby="benefits-heading">
+<div class="max-w-6xl mx-auto">
+<div class="text-center mb-12 md:mb-16">
+<h2 id="benefits-heading" class="text-3xl md:text-5xl font-bold text-soil-dark mb-4">
+Faida za <span class="text-maize">MajiMinder</span>
+</h2>
+</div>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Benefit 1 -->
+<div class="glass-card rounded-2xl p-6 hover:shadow-xl transition-all hover:-translate-y-1 border-l-4 border-sunset">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-sunset/10 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+<i data-lucide="trending-up" class="w-6 h-6 text-sunset"></i>
+</div>
+<div>
+<h3 class="font-bold text-lg text-soil-dark mb-1">Mavuno zaidi</h3>
+<p class="text-soil-light text-sm">Ongeza mavuno ya mahindi na mazao mengine hadi <strong>20–40%</strong> kwa kutumia wakati sahihi wa kupanda na kuvuna.</p>
+</div>
+</div>
+</div>
+
+<!-- Benefit 2 -->
+<div class="glass-card rounded-2xl p-6 hover:shadow-xl transition-all hover:-translate-y-1 border-l-4 border-maize">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-maize/10 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+<i data-lucide="piggy-bank" class="w-6 h-6 text-maize"></i>
+</div>
+<div>
+<h3 class="font-bold text-lg text-soil-dark mb-1">Okoa Pesa</h3>
+<p class="text-soil-light text-sm">Punguza matumizi ya mbolea na maji hadi <strong>20–35%</strong> kwa kufuata ushauri wa udongo na hewa wa eneo lako.</p>
+</div>
+</div>
+</div>
+
+<!-- Benefit 3 -->
+<div class="glass-card rounded-2xl p-6 hover:shadow-xl transition-all hover:-translate-y-1 border-l-4 border-sunset-dark">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-sunset-dark/10 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+<i data-lucide="shield" class="w-6 h-6 text-sunset-dark"></i>
+</div>
+<div>
+<h3 class="font-bold text-lg text-soil-dark mb-1">Linda Mazao</h3>
+<p class="text-soil-light text-sm">Pata arifa za mapema za ukame, mvua nzito au wadudu. Punguza hasara baada ya mavuno.</p>
+</div>
+</div>
+</div>
+
+<!-- Benefit 4 -->
+<div class="glass-card rounded-2xl p-6 hover:shadow-xl transition-all hover:-translate-y-1 border-l-4 border-maize-light">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-maize-light/20 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+<i data-lucide="smartphone" class="w-6 h-6 text-maize-dark"></i>
+</div>
+<div>
+<h3 class="font-bold text-lg text-soil-dark mb-1">Simu yoyote inafanya kazi</h3>
+<p class="text-soil-light text-sm">Inatumia simu ya kawaida (feature phone) au smartphone. Hakuna haja ya intaneti au app.</p>
+</div>
+</div>
+</div>
+
+<!-- Benefit 5 -->
+<div class="glass-card rounded-2xl p-6 hover:shadow-xl transition-all hover:-translate-y-1 border-l-4 border-soil">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-soil/10 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+<i data-lucide="languages" class="w-6 h-6 text-soil"></i>
+</div>
+<div>
+<h3 class="font-bold text-lg text-soil-dark mb-1">Kiswahili na lugha za eneo</h3>
+<p class="text-soil-light text-sm">Ujumbe unakuja kwa Kiswahili, Kikuyu, Kamba, Kiluhya n.k. — kulingana na eneo lako.</p>
+</div>
+</div>
+</div>
+
+<!-- Benefit 6 -->
+<div class="glass-card rounded-2xl p-6 hover:shadow-xl transition-all hover:-translate-y-1 border-l-4 border-sunset">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-sunset/10 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+<i data-lucide="banknote" class="w-6 h-6 text-sunset"></i>
+</div>
+<div>
+<h3 class="font-bold text-lg text-soil-dark mb-1">Bei nafuu sana</h3>
+<p class="text-soil-light text-sm">KSh 50–100 kwa msimu mzima. Au   bure   kupitia miradi ya serikali na NGOs.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Testimonials -->
+<section id="ushuhuda" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-white" aria-labelledby="testimonials-heading">
+<div class="max-w-6xl mx-auto">
+<div class="text-center mb-12">
+<h2 id="testimonials-heading" class="text-3xl md:text-5xl font-bold text-soil-dark mb-4">
+Wakulima Wasema Nini?
+</h2>
+</div>
+
+<div class="grid md:grid-cols-3 gap-6">
+<!-- Testimonial 1 -->
+<div class="glass-card rounded-2xl p-6 md:p-8 relative">
+<div class="flex gap-1 mb-4" aria-label="5 out of 5 stars">
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+</div>
+<blockquote class="text-soil-dark mb-6 text-lg leading-relaxed">
+"MajiMinder imenisaidia kuongeza mavuno yangu ya mahindi kwa 25% mwaka huu. Sasa napanda kwa wakati na siogopi tena ukame wa ghafla."
+</blockquote>
+<div class="flex items-center gap-4">
+<img src="https://images.unsplash.com/photo-1592982537447-6f2a6a6a4f08?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Mkulima" class="w-12 h-12 rounded-full object-cover" loading="lazy">
+<div>
+<p class="font-bold text-soil-dark">John Kamau</p>
+<p class="text-sm text-soil-light">Mavoko, Machakos</p>
+</div>
+</div>
+</div>
+
+<!-- Testimonial 2 -->
+<div class="glass-card rounded-2xl p-6 md:p-8 relative">
+<div class="flex gap-1 mb-4" aria-label="5 out of 5 stars">
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+</div>
+<blockquote class="text-soil-dark mb-6 text-lg leading-relaxed">
+"Ninatuma ripoti ya mvua kwa urahisi na napata ushauri sahihi wa eneo langu. Simu yangu ya kawaida inatosha kabisa."
+</blockquote>
+<div class="flex items-center gap-4">
+<img src="https://images.unsplash.com/photo-1592982537447-6f2a6a6a4f09?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Mzee" class="w-12 h-12 rounded-full object-cover" loading="lazy">
+<div>
+<p class="font-bold text-soil-dark">Mzee Peter</p>
+<p class="text-sm text-soil-light">Kitui</p>
+</div>
+</div>
+</div>
+
+<!-- Testimonial 3 -->
+<div class="glass-card rounded-2xl p-6 md:p-8 relative">
+<div class="flex gap-1 mb-4" aria-label="5 out of 5 stars">
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+<i data-lucide="star" class="w-5 h-5 text-sunset fill-sunset" aria-hidden="true"></i>
+</div>
+<blockquote class="text-soil-dark mb-6 text-lg leading-relaxed">
+"Nimeokoa pesa nyingi kwa kutotumia mbolea nyingi. MajiMinder inaniambia hasa lini na kiasi gani cha kutumia."
+</blockquote>
+<div class="flex items-center gap-4">
+<img src="https://images.unsplash.com/photo-1592982537447-6f2a6a6a4f10?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Mama" class="w-12 h-12 rounded-full object-cover" loading="lazy">
+<div>
+<p class="font-bold text-soil-dark">Mama Grace</p>
+<p class="text-sm text-soil-light">Kakamega</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Pricing Section -->
+<section id="bei" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-earth-100" aria-labelledby="pricing-heading">
+<div class="max-w-4xl mx-auto">
+<div class="text-center mb-12">
+<h2 id="pricing-heading" class="text-3xl md:text-5xl font-bold text-soil-dark mb-4">
+Chaguo la <span class="text-sunset">Bei</span>
+</h2>
+<p class="text-lg text-soil-light">Hakuna kadi ya benki. Lipa kwa M-Pesa, airtime au bure kupitia miradi ya serikali/partner.</p>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+<!-- Free Tier -->
+<div class="glass-card rounded-2xl p-8 border-2 border-transparent hover:border-maize transition-colors">
+<h3 class="font-bold text-2xl text-soil-dark mb-2">Msingi (Basic)</h3>
+<p class="text-soil-light mb-4">Utabiri wa msingi</p>
+<div class="mb-6">
+<span class="text-4xl font-bold text-maize">Bure</span>
+<span class="text-soil-light">/msimu</span>
+</div>
+<ul class="space-y-3 mb-8 text-sm">
+<li class="flex items-center gap-2">
+<i data-lucide="check" class="w-5 h-5 text-maize" aria-hidden="true"></i>
+<span>Utabiri wa mvua mara 2–3 kwa wiki</span>
+</li>
+<li class="flex items-center gap-2">
+<i data-lucide="check" class="w-5 h-5 text-maize" aria-hidden="true"></i>
+<span>Ushauri wa kupanda na kuvuna</span>
+</li>
+<li class="flex items-center gap-2">
+<i data-lucide="check" class="w-5 h-5 text-maize" aria-hidden="true"></i>
+<span>Kiswahili pekee</span>
+</li>
+</ul>
+<a href="tel:*123#" class="block w-full py-3 text-center rounded-lg border-2 border-maize text-maize font-bold hover:bg-maize hover:text-white transition-colors touch-target">
+Jiandikishe Bure
+</a>
+</div>
+
+<!-- Premium Tier -->
+<div class="glass-card rounded-2xl p-8 border-2 border-sunset relative transform md:scale-105 shadow-xl bg-white">
+<div class="absolute -top-4 left-1/2 transform -translate-x-1/2 px-4 py-1 rounded-full bg-sunset text-white text-sm font-bold shadow-lg">
+Maarufu Zaidi
+</div>
+<h3 class="font-bold text-2xl text-soil-dark mb-2">Mavuno Bora (Premium)</h3>
+<p class="text-soil-light mb-4">Ushauri wa kina + arifa za haraka</p>
+<div class="mb-6">
+<span class="text-4xl font-bold text-sunset">KSh 100</span>
+<span class="text-soil-light">/msimu</span>
+</div>
+<ul class="space-y-3 mb-8 text-sm">
+<li class="flex items-center gap-2">
+<i data-lucide="check" class="w-5 h-5 text-sunset" aria-hidden="true"></i>
+<span>Utabiri wa kila siku + unyevu wa udongo</span>
+</li>
+<li class="flex items-center gap-2">
+<i data-lucide="check" class="w-5 h-5 text-sunset" aria-hidden="true"></i>
+<span>Arifa za ukame, mvua nzito, wadudu</span>
+</li>
+<li class="flex items-center gap-2">
+<i data-lucide="check" class="w-5 h-5 text-sunset" aria-hidden="true"></i>
+<span>Ushauri maalum wa mbolea na dawa</span>
+</li>
+<li class="flex items-center gap-2">
+<i data-lucide="check" class="w-5 h-5 text-sunset" aria-hidden="true"></i>
+<span>Lugha za eneo (Kikuyu, Kamba n.k.)</span>
+</li>
+<li class="flex items-center gap-2">
+<i data-lucide="check" class="w-5 h-5 text-sunset" aria-hidden="true"></i>
+<span>Msaada wa moja kwa moja kupitia SMS</span>
+</li>
+</ul>
+<a href="tel:*123#" class="block w-full py-3 text-center rounded-lg bg-sunset text-white font-bold hover:bg-sunset-dark transition-colors shadow-lg shadow-sunset/30 touch-target">
+Jiunge Sasa
+</a>
+</div>
+</div>
+
+<!-- Quick Registration -->
+<div class="mt-12 glass-card rounded-2xl p-6 md:p-8 max-w-xl mx-auto">
+<h3 class="font-bold text-xl text-soil-dark mb-4 text-center">Anza Leo</h3>
+<form class="space-y-4" onsubmit="event.preventDefault(); alert('Asante! Ujumbe wa kujiandikisha utatumwa mara moja.');">
+<div>
+<label for="phone" class="block text-sm font-medium text-soil-dark mb-1">Nambari ya Simu</label>
+<input type="tel" id="phone" name="phone" placeholder="07XX XXX XXX" pattern="[0-9]{10}" required
+class="w-full px-4 py-3 rounded-lg border border-earth-300 focus:border-sunset focus:ring-2 focus:ring-sunset/20 outline-none text-soil-dark placeholder-earth-300 touch-target">
+<p class="text-xs text-soil-light mt-1">Piga *123# au jaza hapa</p>
+</div>
+<button type="submit" class="w-full py-3 rounded-lg bg-maize text-white font-bold hover:bg-maize-dark transition-colors touch-target flex items-center justify-center gap-2">
+Tuma Nambari Yako
+<i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i>
+</button>
+</form>
+</div>
+</div>
+</section>
+
+<!-- Final CTA -->
+<section id="anza" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-soil-dark text-earth-100 relative overflow-hidden" aria-labelledby="cta-heading">
+<!-- Background Pattern -->
+<div class="absolute inset-0 opacity-10" aria-hidden="true" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 40px 40px;"></div>
+
+<div class="max-w-3xl mx-auto relative z-10 text-center">
+<h2 id="cta-heading" class="text-3xl md:text-5xl font-bold mb-4">
+Anza Kulinda Shamba Lako <span class="text-sunset-light">Leo</span>
+</h2>
+<p class="text-lg md:text-xl mb-8 text-earth-200">
+Usiache msimu mwingine uende bila ushauri sahihi wa hewa na udongo. Jiunge na wakulima 500,000+ wanaotumia MajiMinder.
+</p>
+
+<div class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto mb-8">
+<a href="tel:*123#" class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-sunset text-white font-bold text-lg hover:bg-sunset-light transition-colors shadow-lg touch-target min-h-[56px]">
+Piga *123# Sasa
+<i data-lucide="phone" class="w-5 h-5" aria-hidden="true"></i>
+</a>
+<a href="#" class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white/10 backdrop-blur-md text-white font-semibold text-lg border-2 border-white/30 hover:bg-white/20 transition-colors touch-target min-h-[56px]">
+Jifunze Zaidi
+<i data-lucide="chevron-down" class="w-5 h-5" aria-hidden="true"></i>
+</a>
+</div>
+
+<div class="text-sm text-earth-300 space-y-2">
+<p class="flex items-center justify-center gap-2">
+<i data-lucide="lock" class="w-4 h-4" aria-hidden="true"></i>
+Taarifa zako ni siri na salama kabisa
+</p>
+<p class="flex items-center justify-center gap-2">
+<i data-lucide="help-circle" class="w-4 h-4" aria-hidden="true"></i>
+Maswali? Piga *123# au tuma SMS kwa 20880
+</p>
+</div>
+</div>
+</section>
+</main>
+
+<!-- Footer -->
+<footer class="bg-earth-900 text-earth-200 py-12 px-4 sm:px-6 lg:px-8 border-t border-earth-800">
+<div class="max-w-6xl mx-auto">
+<div class="grid md:grid-cols-4 gap-8 mb-8">
+<div class="col-span-1 md:col-span-2">
+<div class="flex items-center gap-2 mb-4">
+<div class="w-8 h-8 rounded-full bg-sunset flex items-center justify-center" aria-hidden="true">
+<i data-lucide="droplet" class="w-5 h-5 text-white"></i>
+</div>
+<span class="font-bold text-xl text-white">MajiMinder</span>
+</div>
+<p class="text-sm mb-4 max-w-xs">Ushauri wa hali ya hewa na unyevu wa udongo wa eneo moja kwa wakulima wadogo nchini Kenya. Tunatumia data ya satelaiti na ripoti za wakulima kuleta maamuzi bora kwa shamba lako.</p>
+<div class="flex gap-3">
+<a href="#" class="w-10 h-10 rounded-full bg-earth-800 flex items-center justify-center hover:bg-sunset transition-colors touch-target" aria-label="Facebook">
+<i data-lucide="facebook" class="w-5 h-5" aria-hidden="true"></i>
+</a>
+<a href="#" class="w-10 h-10 rounded-full bg-earth-800 flex items-center justify-center hover:bg-sunset transition-colors touch-target" aria-label="Twitter">
+<i data-lucide="twitter" class="w-5 h-5" aria-hidden="true"></i>
+</a>
+<a href="#" class="w-10 h-10 rounded-full bg-earth-800 flex items-center justify-center hover:bg-sunset transition-colors touch-target" aria-label="WhatsApp">
+<i data-lucide="message-circle" class="w-5 h-5" aria-hidden="true"></i>
+</a>
+</div>
+</div>
+
+<div>
+<h4 class="font-semibold text-white mb-4">Huduma</h4>
+<ul class="space-y-2 text-sm">
+<li><a href="#jinsi" class="hover:text-sunset transition-colors">Jinsi inavyofanya kazi</a></li>
+<li><a href="#bei" class="hover:text-sunset transition-colors">Bei</a></li>
+<li><a href="#" class="hover:text-sunset transition-colors">Maeneo yanayotumika</a></li>
+<li><a href="#" class="hover:text-sunset transition-colors">Maswali Yanayoulizwa Mara kwa Mara</a></li>
+</ul>
+</div>
+
+<div>
+<h4 class="font-semibold text-white mb-4">Wasiliana Nasi</h4>
+<ul class="space-y-2 text-sm">
+<li class="flex items-center gap-2">
+<i data-lucide="phone" class="w-4 h-4 text-sunset" aria-hidden="true"></i>
+<span>*123# (USSD)</span>
+</li>
+<li class="flex items-center gap-2">
+<i data-lucide="message-square" class="w-4 h-4 text-sunset" aria-hidden="true"></i>
+<span>SMS: 20880</span>
+</li>
+<li class="flex items-center gap-2">
+<i data-lucide="mail" class="w-4 h-4 text-sunset" aria-hidden="true"></i>
+<span>help@majiminder.ke</span>
+</li>
+</ul>
+</div>
+</div>
+
+<div class="pt-8 border-t border-earth-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+<p>© 2025 MajiMinder. Haki zote zimehifadhiwa.</p>
+<div class="flex gap-6">
+<a href="#" class="hover:text-white transition-colors">Sera ya Faragha</a>
+<a href="#" class="hover:text-white transition-colors">Masharti ya Matumizi</a>
+</div>
+</div>
+</div>
+</footer>
+
+<!-- JavaScript for Interactivity -->
+<script>
+// Initialize Lucide Icons
+lucide.createIcons();
+
+// Mobile Menu Toggle
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const mobileMenu = document.getElementById('mobile-menu');
+mobileMenuBtn?.addEventListener('click', () => {
+const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+mobileMenuBtn.setAttribute('aria-expanded', !isExpanded);
+mobileMenu.classList.toggle('hidden');
+});
+
+// Close mobile menu when clicking a link
+mobileMenu?.querySelectorAll('a').forEach(link => {
+link.addEventListener('click', () => {
+mobileMenu.classList.add('hidden');
+mobileMenuBtn.setAttribute('aria-expanded', 'false');
+});
+});
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+anchor.addEventListener('click', function (e) {
+e.preventDefault();
+const target = document.querySelector(this.getAttribute('href'));
+if (target) {
+target.scrollIntoView({
+behavior: 'smooth',
+block: 'start'
+});
+}
+});
+});
+
+// Intersection Observer for scroll animations
+const observerOptions = {
+root: null,
+rootMargin: '0px',
+threshold: 0.1
+};
+
+const observer = new IntersectionObserver((entries) => {
+entries.forEach(entry => {
+if (entry.isIntersecting) {
+entry.target.style.opacity = '1';
+entry.target.style.transform = 'translateY(0)';
+observer.unobserve(entry.target);
+}
+});
+}, observerOptions);
+
+// Observe elements for animation
+document.querySelectorAll('.glass-card, .phone-mockup').forEach((el, index) => {
+el.style.opacity = '0';
+el.style.transform = 'translateY(20px)';
+el.style.transition = `opacity 0.6s ease-out ${index   0.1}s, transform 0.6s ease-out ${index * 0.1}s`;
+observer.observe(el);
+});
+
+// Form enhancement (phone input)
+const phoneInput = document.getElementById('phone');
+if (phoneInput) {
+phoneInput.addEventListener('input', (e) => {
+e.target.value = e.target.value.replace(/[^0-9]/g, '');
+const value = e.target.value;
+if (value.length === 10 && (value.startsWith('07') || value.startsWith('01'))) {
+e.target.classList.add('border-maize');
+e.target.classList.remove('border-red-500');
+} else if (value.length > 0) {
+e.target.classList.add('border-red-500');
+e.target.classList.remove('border-maize');
+}
+});
+}
+</script>
+</body>
+</html>

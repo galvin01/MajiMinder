@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MajiMinder – Admin Super Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'admin-dark': '#0f172a',
+            'admin-primary': '#10b981',
+            'admin-accent': '#fbbf24',
+            'admin-muted': '#475569',
+            'admin-surface': '#1e293b',
+            'admin-card': '#111827',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Playfair Display', 'serif'],
+          },
+          boxShadow: {
+            'panel': '0 10px 25px -5px rgba(0, 0, 0, 0.4)',
+            'glow': '0 0 20px rgba(16, 185, 129, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background: linear-gradient(135deg, #0f172a 0%, #111827 100%); color: #e2e8f0; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    .glow-green { box-shadow: 0 0 25px rgba(16, 185, 129, 0.25); }
+    .fade-in { animation: fadeIn 0.7s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    .content-section { display: none; }
+    .content-section.active { display: block; }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans antialiased selection:bg-admin-primary selection:text-white">
+
+  <!-- Top Bar -->
+  <header class="bg-admin-dark border-b border-slate-700 sticky top-0 z-50">
+    <div class="flex h-16 items-center px-6 lg:px-10 justify-between">
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3">
+          <div class="bg-admin-primary text-white w-10 h-10 rounded-lg flex items-center justify-center font-display font-bold text-xl shadow-glow">
+            M
+          </div>
+          <h1 class="font-display text-2xl font-bold text-white tracking-tight">MajiMinder</h1>
+          <span class="text-xs font-semibold bg-admin-accent/20 text-admin-accent px-2 py-0.5 rounded-full">Admin</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-5">
+        <div class="relative hidden md:block w-72">
+          <input type="text" placeholder="Search farmers, agents, alerts..." class="w-full pl-10 pr-4 py-2 bg-admin-surface border border-slate-600 rounded-lg text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-admin-primary focus:ring-1 focus:ring-admin-primary" />
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        </div>
+
+        <button class="relative p-2 text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-bell text-xl"></i>
+          <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center text-white font-bold">3</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <img src="https://ui-avatars.com/api/?name=Admin+User&background=10b981&color=fff&size=128" alt="Admin" class="w-10 h-10 rounded-full border-2 border-admin-primary/30" />
+          <div class="hidden md:block">
+            <p class="text-sm font-medium text-white">Admin User</p>
+            <p class="text-xs text-slate-400">Super Admin</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex min-h-[calc(100vh-4rem)]">
+    <!-- Sidebar -->
+    <aside class="hidden lg:block w-80 bg-admin-surface border-r border-slate-700 overflow-y-auto">
+      <nav class="p-6 space-y-2">
+        <div class="mb-8">
+          <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Core</h3>
+          <button onclick="showSection('dashboard')" class="w-full flex items-center gap-4 px-5 py-4 rounded-xl bg-admin-primary/10 text-admin-primary font-medium transition-all hover:bg-admin-primary/20">
+            <i class="fa-solid fa-gauge-high w-6 text-center text-xl"></i>
+            Dashboard
+          </button>
+        </div>
+
+        <div class="mb-8">
+          <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Management</h3>
+          <button onclick="showSection('users')" class="w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <i class="fa-solid fa-users w-6 text-center text-xl"></i>
+            Users & Agents
+          </button>
+          <button onclick="showSection('farmers')" class="w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <i class="fa-solid fa-seedling w-6 text-center text-xl"></i>
+            Farmers Overview
+          </button>
+        </div>
+
+        <div class="mb-8">
+          <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Insights</h3>
+          <button onclick="showSection('analytics')" class="w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <i class="fa-solid fa-chart-line w-6 text-center text-xl"></i>
+            Analytics
+          </button>
+          <button onclick="showSection('rainfall')" class="w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <i class="fa-solid fa-cloud-rain w-6 text-center text-xl"></i>
+            Rainfall & Soil
+          </button>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">System</h3>
+          <button onclick="showSection('alerts')" class="w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <i class="fa-solid fa-bullhorn w-6 text-center text-xl"></i>
+            Alerts & Notifications
+          </button>
+          <button onclick="showSection('integrations')" class="w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <i class="fa-solid fa-database w-6 text-center text-xl"></i>
+            Integrations
+          </button>
+          <button onclick="showSection('settings')" class="w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <i class="fa-solid fa-cog w-6 text-center text-xl"></i>
+            Settings
+          </button>
+          <a href="agri_login.html"><button  class="w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+            <i class="fa-circle-check fa-cog w-6 text-center text-xl"></i>
+            Logout
+          </button>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 lg:p-10 overflow-y-auto bg-gradient-to-b from-admin-dark to-admin-surface">
+
+      <!-- Dashboard Section -->
+      <section id="dashboard" class="content-section fade-in active">
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          <div class="bg-admin-card rounded-2xl p-6 border border-slate-700 glow-green">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-slate-400">Total Farmers</p>
+                <p class="text-4xl font-bold text-white mt-2">7.54M</p>
+              </div>
+              <div class="p-4 bg-admin-primary/20 rounded-xl">
+                <i class="fa-solid fa-users text-admin-primary text-2xl"></i>
+              </div>
+            </div>
+            <p class="text-sm text-green-400 mt-4">+8.2% this month</p>
+          </div>
+
+          <div class="bg-admin-card rounded-2xl p-6 border border-slate-700">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-slate-400">Active Agents</p>
+                <p class="text-4xl font-bold text-white mt-2">1,328</p>
+              </div>
+              <div class="p-4 bg-amber-500/20 rounded-xl">
+                <i class="fa-solid fa-user-shield text-admin-accent text-2xl"></i>
+              </div>
+            </div>
+            <p class="text-sm text-amber-400 mt-4">92% online now</p>
+          </div>
+
+          <div class="bg-admin-card rounded-2xl p-6 border border-slate-700">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-slate-400">Rain Reports Today</p>
+                <p class="text-4xl font-bold text-white mt-2">18.7K</p>
+              </div>
+              <div class="p-4 bg-blue-500/20 rounded-xl">
+                <i class="fa-solid fa-cloud-rain text-blue-400 text-2xl"></i>
+              </div>
+            </div>
+            <p class="text-sm text-blue-400 mt-4">+31% vs yesterday</p>
+          </div>
+
+          <div class="bg-admin-card rounded-2xl p-6 border border-slate-700">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-slate-400">System Health</p>
+                <p class="text-4xl font-bold text-green-400 mt-2">99.8%</p>
+              </div>
+              <div class="p-4 bg-green-500/20 rounded-xl">
+                <i class="fa-solid fa-heart-pulse text-green-400 text-2xl"></i>
+              </div>
+            </div>
+            <p class="text-sm text-slate-400 mt-4">All services nominal</p>
+          </div>
+        </div>
+
+        <!-- Charts & Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2 bg-admin-card rounded-2xl border border-slate-700 p-8">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold text-white">National Rainfall & Engagement Trends</h2>
+              <select class="bg-admin-surface border border-slate-600 rounded-lg px-4 py-2 text-sm text-white">
+                <option>Last 30 Days</option>
+                <option>This Season</option>
+                <option>Year to Date</option>
+              </select>
+            </div>
+            <div id="main-chart" class="h-96"></div>
+          </div>
+
+          <div class="bg-admin-card rounded-2xl border border-slate-700 p-8 flex flex-col">
+            <h2 class="text-2xl font-bold text-white mb-6">Live Activity</h2>
+            <div class="flex-1 overflow-y-auto space-y-5">
+              <div class="flex gap-4 pb-5 border-b border-slate-700 last:border-0">
+                <div class="w-3 h-3 rounded-full mt-2 bg-red-500 animate-ping"></div>
+                <div class="flex-1">
+                  <p class="text-white font-medium">Bulk SMS sent to Machakos (5,200 farmers)</p>
+                  <p class="text-sm text-slate-400 mt-1">10:45 AM</p>
+                </div>
+              </div>
+              <div class="flex gap-4 pb-5 border-b border-slate-700 last:border-0">
+                <div class="w-3 h-3 rounded-full mt-2 bg-green-500"></div>
+                <div class="flex-1">
+                  <p class="text-white font-medium">New rain report from Kitui – 42mm</p>
+                  <p class="text-sm text-slate-400 mt-1">10:30 AM</p>
+                </div>
+              </div>
+              <div class="flex gap-4 pb-5 border-b border-slate-700 last:border-0">
+                <div class="w-3 h-3 rounded-full mt-2 bg-red-500 animate-ping"></p>
+                <div class="flex-1">
+                  <p class="text-white font-medium">USSD gateway latency spike detected</p>
+                  <p class="text-sm text-slate-400 mt-1">09:15 AM</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats & Health -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-10">
+          <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+            <h3 class="text-xl font-bold text-white mb-6">Adoption Snapshot</h3>
+            <div id="adoption-pie" class="h-72"></div>
+          </div>
+
+          <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+            <h3 class="text-xl font-bold text-white mb-6">System Health</h3>
+            <div class="space-y-6">
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <span class="text-slate-300">USSD Gateway</span>
+                  <span class="text-green-400 font-bold">99.98%</span>
+                </div>
+                <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-green-500 w-[99.98%]"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <span class="text-slate-300">SMS Delivery</span>
+                  <span class="text-green-400 font-bold">98.7%</span>
+                </div>
+                <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-green-500 w-[98.7%]"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <span class="text-slate-300">Probe Connectivity</span>
+                  <span class="text-yellow-400 font-bold">87.4%</span>
+                </div>
+                <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-yellow-500 w-[87.4%]"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+            <h3 class="text-xl font-bold text-white mb-6">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <button class="p-5 bg-slate-800 hover:bg-slate-700 rounded-xl text-center transition transform hover:scale-105">
+                <i class="fa-solid fa-plus text-admin-primary text-3xl mb-2"></i>
+                <p class="font-medium text-white">Add Agent</p>
+              </button>
+              <button class="p-5 bg-slate-800 hover:bg-slate-700 rounded-xl text-center transition transform hover:scale-105">
+                <i class="fa-solid fa-broadcast-tower text-admin-accent text-3xl mb-2"></i>
+                <p class="font-medium text-white">Send National Alert</p>
+              </button>
+              <button class="p-5 bg-slate-800 hover:bg-slate-700 rounded-xl text-center transition transform hover:scale-105">
+                <i class="fa-solid fa-database text-blue-400 text-3xl mb-2"></i>
+                <p class="font-medium text-white">Check Integrations</p>
+              </button>
+              <button class="p-5 bg-slate-800 hover:bg-slate-700 rounded-xl text-center transition transform hover:scale-105">
+                <i class="fa-solid fa-chart-pie text-purple-400 text-3xl mb-2"></i>
+                <p class="font-medium text-white">Generate Report</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users & Agents Section -->
+      <section id="users" class="content-section fade-in mb-12">
+        <h1 class="text-4xl font-bold text-white mb-8">Users & Agents Management</h1>
+        <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-white">All Agents</h2>
+            <button class="px-6 py-3 bg-admin-primary text-white rounded-xl font-bold hover:bg-opacity-90 transition">
+              <i class="fa-solid fa-user-plus mr-2"></i> Add New Agent
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300">
+              <thead class="bg-slate-800">
+                <tr>
+                  <th class="px-6 py-4 font-semibold">Name</th>
+                  <th class="px-6 py-4 font-semibold">County</th>
+                  <th class="px-6 py-4 font-semibold">Role</th>
+                  <th class="px-6 py-4 font-semibold">Status</th>
+                  <th class="px-6 py-4 font-semibold">Last Login</th>
+                  <th class="px-6 py-4 text-right"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-700">
+                <tr>
+                  <td class="px-6 py-4">Sarah Muthoni</td>
+                  <td class="px-6 py-4">Nakuru</td>
+                  <td class="px-6 py-4">Extension Officer</td>
+                  <td class="px-6 py-4"><span class="text-green-400">Online</span></td>
+                  <td class="px-6 py-4">10 mins ago</td>
+                  <td class="px-6 py-4 text-right">
+                    <button class="text-slate-400 hover:text-white"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-6 py-4">James Otieno</td>
+                  <td class="px-6 py-4">Mombasa</td>
+                  <td class="px-6 py-4">Data Collector</td>
+                  <td class="px-6 py-4"><span class="text-slate-500">Offline</span></td>
+                  <td class="px-6 py-4">2 days ago</td>
+                  <td class="px-6 py-4 text-right">
+                    <button class="text-slate-400 hover:text-white"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                  </td>
+                </tr>
+                <!-- Add more rows as needed -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Farmers Overview Section -->
+      <section id="farmers" class="content-section fade-in mb-12">
+        <h1 class="text-4xl font-bold text-white mb-8">Farmers Overview</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">Farmer Distribution by County</h2>
+            <div id="farmers-pie" class="h-80"></div>
+          </div>
+          <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">Top Crops</h2>
+            <ul class="space-y-4">
+              <li class="flex justify-between text-lg">
+                <span>Maize</span>
+                <span class="text-green-400 font-bold">4.2M farmers</span>
+              </li>
+              <li class="flex justify-between text-lg">
+                <span>Beans</span>
+                <span class="text-green-400 font-bold">1.8M farmers</span>
+              </li>
+              <li class="flex justify-between text-lg">
+                <span>Sorghum</span>
+                <span class="text-green-400 font-bold">980K farmers</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics Section -->
+      <section id="analytics" class="content-section fade-in mb-12">
+        <h1 class="text-4xl font-bold text-white mb-8">Advanced Analytics</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">Rainfall vs SMS Engagement</h2>
+            <div id="rain-sms-chart" class="h-80"></div>
+          </div>
+          <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">Farmer Reporting Rate</h2>
+            <div id="reporting-chart" class="h-80"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rainfall & Soil Section -->
+      <section id="rainfall" class="content-section fade-in mb-12">
+        <h1 class="text-4xl font-bold text-white mb-8">Rainfall & Soil Monitoring</h1>
+        <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+          <h2 class="text-2xl font-bold text-white mb-6">National Rainfall Heatmap (Last 7 Days)</h2>
+          <div class="h-96 bg-slate-800 rounded-xl flex items-center justify-center text-slate-400">
+            <!-- Placeholder for heatmap or satellite image -->
+            <p class="text-xl">Satellite + Crowdsourced Rainfall Map (Interactive Coming Soon)</p>
+          </div>
+          <div class="mt-8 grid md:grid-cols-2 gap-6">
+            <div>
+              <h3 class="text-xl font-bold text-white mb-4">Drought Alert Zones</h3>
+              <p class="text-slate-300">Kitui, Garissa, Turkana – Soil moisture <30% for 14+ days</p>
+            </div>
+            <div>
+              <h3 class="text-xl font-bold text-white mb-4">Optimal Moisture Areas</h3>
+              <p class="text-slate-300">Kakamega, Kisumu, Nyeri – >70% soil moisture</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Alerts & Notifications Section -->
+      <section id="alerts" class="content-section fade-in mb-12">
+        <h1 class="text-4xl font-bold text-white mb-8">Alerts & Notifications</h1>
+        <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+          <h2 class="text-2xl font-bold text-white mb-6">Recent System Alerts</h2>
+          <div class="space-y-4">
+            <div class="p-5 bg-red-900/30 rounded-xl border border-red-700">
+              <p class="font-bold text-red-400">High Priority</p>
+              <p class="text-white mt-1">USSD gateway latency spike – 2.3s average</p>
+              <p class="text-sm text-slate-400 mt-2">10:45 AM</p>
+            </div>
+            <div class="p-5 bg-green-900/30 rounded-xl border border-green-700">
+              <p class="font-bold text-green-400">Resolved</p>
+              <p class="text-white mt-1">Bulk SMS campaign to Machakos completed (5,200 recipients)</p>
+              <p class="text-sm text-slate-400 mt-2">09:30 AM</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Integrations Section -->
+      <section id="integrations" class="content-section fade-in mb-12">
+        <h1 class="text-4xl font-bold text-white mb-8">Integrations & Data Sources</h1>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="bg-admin-card rounded-2xl p-8 border border-slate-700">
+            <h3 class="text-xl font-bold text-white mb-4">Africa's Talking</h3>
+            <p class="text-slate-300">USSD & SMS Gateway</p>
+            <p class="text-green-400 font-bold mt-4">99.98% Uptime</p>
+          </div>
+          <div class="bg-admin-card rounded-2xl p-8 border border-slate-700">
+            <h3 class="text-xl font-bold text-white mb-4">NASA POWER / CHIRPS</h3>
+            <p class="text-slate-300">Satellite Rainfall Data</p>
+            <p class="text-green-400 font-bold mt-4">Daily Sync</p>
+          </div>
+          <div class="bg-admin-card rounded-2xl p-8 border border-slate-700">
+            <h3 class="text-xl font-bold text-white mb-4">Crowdsourced Probes</h3>
+            <p class="text-slate-300">Soil Moisture Network</p>
+            <p class="text-yellow-400 font-bold mt-4">87.4% Connected</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Section -->
+      <section id="settings" class="content-section fade-in mb-12">
+        <h1 class="text-4xl font-bold text-white mb-8">System Settings</h1>
+        <div class="bg-admin-card rounded-2xl border border-slate-700 p-8">
+          <h2 class="text-2xl font-bold text-white mb-6">General Configuration</h2>
+          <div class="space-y-6">
+            <div>
+              <label class="block text-slate-300 mb-2">Default Language</label>
+              <select class="w-full p-4 bg-slate-800 border border-slate-600 rounded-xl text-white">
+                <option>Swahili (Default)</option>
+                <option>English</option>
+                <option>Kikuyu / Kamba</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-300 mb-2">Alert Threshold – Soil Moisture</label>
+              <input type="range" min="0" max="100" value="30" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+              <p class="text-sm text-slate-400 mt-2">Alert when soil moisture drops below 30%</p>
+            </div>
+            <button class="mt-6 px-8 py-4 bg-admin-primary text-white rounded-xl font-bold hover:bg-opacity-90 transition">
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // Show/hide sections
+    window.showSection = function(sectionId) {
+      document.querySelectorAll('.content-section').forEach(sec => {
+        sec.classList.remove('active');
+      });
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Initialize charts on load
+    document.addEventListener('DOMContentLoaded', () => {
+      // Main Chart (Rainfall + SMS)
+      new ApexCharts(document.querySelector("#main-chart"), {
+        chart: { type: 'area', height: 380, toolbar: { show: false }, zoom: { enabled: false } },
+        dataLabels: { enabled: false },
+        stroke: { curve: 'smooth', width: 3 },
+        series: [
+          { name: 'Rainfall (mm)', data: [120, 132, 101, 134, 190, 230, 210] },
+          { name: 'SMS Sent', data: [400, 300, 550, 480, 390, 600, 580] }
+        ],
+        xaxis: { categories: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] },
+        yaxis: [{ title: { text: 'Rain (mm)' } }, { opposite: true, title: { text: 'SMS' } }],
+        colors: ['#3b82f6', '#fbbf24'],
+        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.7, opacityTo: 0.2 } },
+        tooltip: { shared: true }
+      }).render();
+
+      // Adoption Pie
+      new ApexCharts(document.querySelector("#adoption-pie"), {
+        chart: { type: 'donut', height: 320 },
+        series: [68, 32],
+        labels: ['Active', 'Inactive'],
+        colors: ['#10b981', '#475569'],
+        legend: { position: 'bottom', labels: { colors: '#e2e8f0' } },
+        plotOptions: { pie: { donut: { labels: { show: true, total: { show: true, label: 'Adoption', formatter: () => '68%' } } } } }
+      }).render();
+    });
+  </script>
+</body>
+</html>

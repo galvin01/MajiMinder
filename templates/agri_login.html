@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MajiMinder - Extension Dashboard</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+theme: {
+extend: {
+colors: {
+maji: {
+50: '#f2fcf5', 100: '#e1f8e8', 200: '#c3f0d1', 300: '#93e2b1',
+400: '#5cd086', 500: '#4CAF50', 600: '#388E3C', 700: '#2E7D32',
+800: '#266629', 900: '#1d4f20'
+},
+earth: '#8D6E63',
+sand: '#F5F5F4'
+},
+fontFamily: {
+sans: ['Inter', 'sans-serif'],
+display: ['Nunito', 'sans-serif']
+}
+}
+}
+}
+</script>
+
+<style>
+.fade-in { animation: fadeIn 0.4s ease-in-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body class="bg-maji-50 text-slate-800 font-sans min-h-screen flex items-center justify-center p-4">
+
+<main class="w-full max-w-md">
+  <!-- Logo -->
+  <div class="flex justify-center mb-6">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 bg-maji-600 rounded-2xl flex items-center justify-center text-white shadow-lg">
+        <i class="fa-solid fa-leaf text-3xl"></i>
+      </div>
+      <div>
+        <h1 class="font-display text-3xl font-bold text-maji-900">MajiMinder</h1>
+        <p class="text-xs text-maji-700 tracking-widest">EXTENSION PORTAL</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Card -->
+  <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+
+    <!-- Login View -->
+    <div id="login-view" class="p-8">
+      <h2 class="text-2xl font-bold text-center mb-2">Karibu tena</h2>
+      <p class="text-slate-500 text-center text-sm mb-8">Ingia ili kuendelea</p>
+
+      <form onsubmit="handleLogin(event)" class="space-y-6">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Namba ya Simu</label>
+          <input type="tel" id="phone" placeholder="0712 345 678" 
+                 class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-maji-500 text-lg font-mono">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">PIN</label>
+          <input type="password" id="pin" placeholder="••••" maxlength="6"
+                 class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-maji-500 text-lg font-mono tracking-widest">
+        </div>
+
+        <button type="submit" id="login-btn"
+                class="w-full bg-maji-600 hover:bg-maji-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all">
+          Ingia
+        </button>
+      </form>
+
+      <!-- QUICK DEMO ACCOUNTS -->
+      <div class="mt-10">
+        <p class="text-xs uppercase tracking-widest text-slate-500 text-center mb-4">Quick Demo Login</p>
+        
+        <div class="grid grid-cols-1 gap-3">
+          <!-- Extension Agent -->
+          <button onclick="demoLogin('0712345678', '1234', 'dash.html')" 
+                  class="flex items-center justify-between bg-maji-50 hover:bg-maji-100 border border-maji-200 rounded-2xl p-4 transition-all group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 bg-maji-600 text-white rounded-xl flex items-center justify-center text-sm font-bold">EA</div>
+              <div class="text-left">
+                <p class="font-semibold text-slate-800">Extension Agent</p>
+                <p class="text-xs text-slate-500">John Kamau • Machakos</p>
+              </div>
+            </div>
+            <span class="text-maji-600 text-xs font-medium group-hover:underline">Login →</span>
+          </button>
+
+          <!-- Super Admin -->
+          <button onclick="demoLogin('0722345678', '5678', 'admin.html')" 
+                  class="flex items-center justify-between bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl p-4 transition-all group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 bg-slate-700 text-white rounded-xl flex items-center justify-center text-sm font-bold">SA</div>
+              <div class="text-left">
+                <p class="font-semibold text-slate-800">Super Admin</p>
+                <p class="text-xs text-slate-500">National Oversight</p>
+              </div>
+            </div>
+            <span class="text-slate-600 text-xs font-medium group-hover:underline">Login →</span>
+          </button>
+
+          <!-- Client / Farmer -->
+          <button onclick="demoLogin('0733345678', '4321', 'client.html')" 
+                  class="flex items-center justify-between bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-2xl p-4 transition-all group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 bg-amber-600 text-white rounded-xl flex items-center justify-center text-sm font-bold">CL</div>
+              <div class="text-left">
+                <p class="font-semibold text-slate-800">Client / Farmer</p>
+                <p class="text-xs text-slate-500">Farmer View Demo</p>
+              </div>
+            </div>
+            <span class="text-amber-600 text-xs font-medium group-hover:underline">Login →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-center text-xs text-slate-400 mt-8">
+    Demo mode only • For presentation
+  </p>
+</main>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 hidden">
+  <i class="fa-solid fa-check-circle text-green-400"></i>
+  <span id="toast-text" class="text-sm font-medium"></span>
+</div>
+
+<script>
+// Demo Login with Redirect
+function demoLogin(phone, pin, redirectFile) {
+  document.getElementById('phone').value = phone;
+  document.getElementById('pin').value = pin;
+
+  const btn = document.getElementById('login-btn');
+  const originalText = btn.innerHTML;
+
+  btn.innerHTML = 'Logging in...';
+  btn.disabled = true;
+
+  showToast('Login successful! Redirecting...', 'success');
+
+  setTimeout(() => {
+    window.location.href = redirectFile;   // Redirect to correct file
+  }, 1200);
+}
+
+// Real form login (optional)
+function handleLogin(e) {
+  e.preventDefault();
+  showToast('Demo login only. Use the quick demo buttons above.', 'success');
+}
+
+// Toast
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  const text = document.getElementById('toast-text');
+  text.textContent = message;
+  toast.classList.remove('hidden');
+  toast.style.transform = 'translate(-50%, 0)';
+
+  setTimeout(() => {
+    toast.style.transform = 'translate(-50%, 100px)';
+    setTimeout(() => toast.classList.add('hidden'), 400);
+  }, 2800);
+}
+</script>
+</body>
+</html>
